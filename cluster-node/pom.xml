@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <groupId>orders.cluster</groupId>
+  <artifactId>cluster-node</artifactId>
+  <version>1.0.0</version>
+  <packaging>jar</packaging>
+
+  <properties>
+    <maven.compiler.source>17</maven.compiler.source>
+    <maven.compiler.target>17</maven.compiler.target>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <aeron.version>1.47.2</aeron.version>
+  </properties>
+
+  <!--
+    This is deliberately a *pass-through* ClusteredService: it does not
+    contain any order-matching logic. Its only job is to let the Java
+    ConsensusModule do what only it can do (Raft-style leader election,
+    log replication, snapshots) while durably sequencing opaque byte
+    payloads (the SBE-encoded `orders` messages produced by the Rust
+    `matching-engine`/`cluster-client` crates).
+
+    The actual matching engine runs OUTSIDE the JVM, in Rust, on every
+    node, replaying the same ordered log via Aeron Archive so that every
+    replica reaches identical state deterministically. This mirrors the
+    existing "deterministic engine replay harness" pattern already used
+    against `rusteron-archive` record/replay.
+  -->
+  <dependencies>
+    <dependency>
+      <groupId>io.aeron</groupId>
+      <artifactId>aeron-all</artifactId>
+      <version>${aeron.version}</version>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <finalName>cluster-node</finalName>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-shade-plugin</artifactId>
+        <version>3.5.1</version>
+        <executions>
+          <execution>
+            <phase>package</phase>
+            <goals><goal>shade</goal></goals>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
+</project>

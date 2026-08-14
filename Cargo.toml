@@ -1,0 +1,8 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/aeron-cluster-codecs",
+    "crates/sbe-codec",
+    "crates/matching-engine",
+    "crates/cluster-client",
+]

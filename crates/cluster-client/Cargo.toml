@@ -1,0 +1,16 @@
+[package]
+name = "cluster-client"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+io_aeron_cluster_codecs = { path = "../aeron-cluster-codecs" }
+matching-engine = { path = "../matching-engine" }
+orders = { path = "../sbe-codec" }
+rusteron-client = "0.2"
+rusteron-media-driver = "0.2"
+rusteron-archive = "0.2"
+
+[[bin]]
+name = "submit-order"
+path = "src/bin/submit_order.rs"

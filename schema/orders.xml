@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<sbe:messageSchema xmlns:sbe="http://fixprotocol.io/2016/sbe"
+                    package="orders"
+                    id="1"
+                    version="0"
+                    semanticVersion="1.0"
+                    description="Simple order matching protocol"
+                    byteOrder="littleEndian">
+    <types>
+        <composite name="messageHeader" description="SBE message header">
+            <type name="blockLength" primitiveType="uint16"/>
+            <type name="templateId"   primitiveType="uint16"/>
+            <type name="schemaId"     primitiveType="uint16"/>
+            <type name="version"      primitiveType="uint16"/>
+        </composite>
+
+        <enum name="Side" encodingType="uint8">
+            <validValue name="BUY">0</validValue>
+            <validValue name="SELL">1</validValue>
+        </enum>
+
+        <enum name="TimeInForce" encodingType="uint8">
+            <validValue name="GTC">0</validValue>
+            <validValue name="IOC">1</validValue>
+            <validValue name="FOK">2</validValue>
+        </enum>
+
+        <enum name="OrderStatus" encodingType="uint8">
+            <validValue name="ACCEPTED">0</validValue>
+            <validValue name="REJECTED">1</validValue>
+            <validValue name="CANCELLED">2</validValue>
+            <validValue name="FILLED">3</validValue>
+            <validValue name="PARTIALLY_FILLED">4</validValue>
+        </enum>
+
+        <enum name="RejectReason" encodingType="uint8">
+            <validValue name="NONE">0</validValue>
+            <validValue name="UNKNOWN_ORDER">1</validValue>
+            <validValue name="DUPLICATE_ORDER_ID">2</validValue>
+            <validValue name="INVALID_QUANTITY">3</validValue>
+            <validValue name="INVALID_PRICE">4</validValue>
+            <validValue name="SELF_TRADE">5</validValue>
+        </enum>
+
+        <type name="orderId"   primitiveType="uint64"/>
+        <type name="clientId"  primitiveType="uint32"/>
+        <type name="price"     primitiveType="int64"/>   <!-- fixed point, scaled 1e-8 -->
+        <type name="quantity"  primitiveType="uint64"/>  <!-- fixed point, scaled 1e-8 -->
+        <type name="timestamp" primitiveType="int64"/>   <!-- nanos since epoch -->
+        <type name="symbol"    primitiveType="char" length="8" characterEncoding="ASCII"/>
+    </types>
+
+    <sbe:message name="NewOrder" id="1" description="Submit a new limit order">
+        <field name="orderId"      id="1" type="orderId"/>
+        <field name="clientId"     id="2" type="clientId"/>
+        <field name="symbol"       id="3" type="symbol"/>
+        <field name="side"         id="4" type="Side"/>
+        <field name="timeInForce"  id="5" type="TimeInForce"/>
+        <field name="price"        id="6" type="price"/>
+        <field name="quantity"     id="7" type="quantity"/>
+        <field name="timestamp"    id="8" type="timestamp"/>
+    </sbe:message>
+
+    <sbe:message name="CancelOrder" id="2" description="Cancel a resting order">
+        <field name="orderId"   id="1" type="orderId"/>
+        <field name="clientId"  id="2" type="clientId"/>
+        <field name="symbol"    id="3" type="symbol"/>
+        <field name="timestamp" id="4" type="timestamp"/>
+    </sbe:message>
+
+    <sbe:message name="OrderAck" id="3" description="Acknowledgement/rejection/cancellation of an order">
+        <field name="orderId"      id="1" type="orderId"/>
+        <field name="clientId"     id="2" type="clientId"/>
+        <field name="status"       id="3" type="OrderStatus"/>
+        <field name="reason"       id="4" type="RejectReason"/>
+        <field name="leavesQty"    id="5" type="quantity"/>
+        <field name="timestamp"    id="6" type="timestamp"/>
+    </sbe:message>
+
+    <sbe:message name="Trade" id="4" description="A match between a resting and an incoming order">
+        <field name="tradeId"      id="1" type="orderId"/>
+        <field name="buyOrderId"   id="2" type="orderId"/>
+        <field name="sellOrderId"  id="3" type="orderId"/>
+        <field name="buyClientId"  id="4" type="clientId"/>
+        <field name="sellClientId" id="5" type="clientId"/>
+        <field name="symbol"       id="6" type="symbol"/>
+        <field name="price"        id="7" type="price"/>
+        <field name="quantity"     id="8" type="quantity"/>
+        <field name="timestamp"    id="9" type="timestamp"/>
+    </sbe:message>
+</sbe:messageSchema>
